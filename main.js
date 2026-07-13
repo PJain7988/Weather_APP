@@ -2,12 +2,22 @@ const btnSearch = document.getElementById("btnsearch");
 const cityInput = document.getElementById("cityinput");
 const container = document.getElementById("container");
 
-btnSearch.addEventListener("click", async () => {
+btnSearch.addEventListener("click", () => fetchWeather());
+cityInput.addEventListener("keypress", (e) => {
+  if (e.key === "Enter") fetchWeather();
+});
+
+async function fetchWeather() {
   const city = cityInput.value.trim();
   if (!city) {
     alert("Please enter a city name.");
     return;
   }
+
+  // Show loading state
+  const originalBtnText = btnSearch.innerHTML;
+  btnSearch.innerHTML = `<i class="bi bi-hourglass-split"></i>`;
+  btnSearch.disabled = true;
 
   try {
     const apiKey = "cf73d38d029b5b594a52f8399a2f992f";
@@ -17,47 +27,80 @@ btnSearch.addEventListener("click", async () => {
     const data = await res.json();
 
     if (data.cod !== 200) {
-      container.innerHTML = `<p style="color:red;">City not found!</p>`;
+      container.innerHTML = `<div class="error-message"><i class="bi bi-exclamation-circle-fill"></i> City not found! Please try again.</div>`;
       return;
     }
 
     displayWeather(data);
   } catch (error) {
-    container.innerHTML = `<p style="color:red;">Error fetching weather data.</p>`;
+    container.innerHTML = `<div class="error-message"><i class="bi bi-exclamation-triangle-fill"></i> Error fetching weather data.</div>`;
     console.error(error);
+  } finally {
+    btnSearch.innerHTML = originalBtnText;
+    btnSearch.disabled = false;
   }
-});
+}
 
 function displayWeather(data) {
   const { name, sys, main, weather, wind, visibility } = data;
 
   container.innerHTML = `
     <div class="weather-box">
-      <h2> <i class="bi bi-geo-fill" style="color:red;"></i> ${name}, ${sys.country}</h2>
-      <div class="condition"><i class="bi bi-clouds-fill" style="margin-right:10px; color:#b8b5b5"></i>${weather[0].description}</div>
-      <div class="temp">${main.temp}°C</div>
-      <div class="feels-like">Feels like ${main.feels_like}°C</div>
-
-      <div class="details">
-        <div class="card c1">
-          <p>  <i class="bi bi-droplet-fill" style="font-size:30px; color: skyblue"></i> Humidity</p>
-          <p>${main.humidity}%</p>
+      <div class="location-header">
+        <i class="bi bi-geo-alt-fill" style="color: #ef4444; font-size: 1.5rem;"></i>
+        <h2>${name}, ${sys.country}</h2>
+      </div>
+      
+      <div class="main-weather">
+        <div class="temp">${Math.round(main.temp)}°C</div>
+        <div class="condition">
+          <img src="https://openweathermap.org/img/wn/${weather[0].icon}.png" alt="weather icon" />
+          ${weather[0].description}
         </div>
-        <div class="card c2">
-          <p style="font-size:20px;"><i class="bi bi-cloud-fog2-fill" style="font-size:27px; color: #b8b5b5; margin-right:2px;"></i>Wind Speed</p>
-          <p>${wind.speed} m/s</p>
-        </div>
-        <div class="card c3">
-          <p><i class="bi bi-thermometer-half" style="font-size:30px; color:red;"></i>Pressure</p>
-          <p>${main.pressure} hPa</p>
-        </div>
-        <div class="card c4">
-          <p><i class="bi bi-eye-fill" style="color:rgb(236, 199, 199); font-size:30px;margin-right:3px;"></i>Visibility</p>
-          <p>${visibility / 1000} km</p>
-        </div>
+        <div class="feels-like">Feels like ${Math.round(main.feels_like)}°C</div>
       </div>
 
-      <div class="footer">Weather condition: ${weather[0].main}</div>
+      <div class="details-grid">
+        <div class="detail-card">
+          <div class="detail-icon humidity">
+            <i class="bi bi-droplet-fill"></i>
+          </div>
+          <div class="detail-info">
+            <span class="label">Humidity</span>
+            <span class="value">${main.humidity}%</span>
+          </div>
+        </div>
+        
+        <div class="detail-card">
+          <div class="detail-icon wind">
+            <i class="bi bi-wind"></i>
+          </div>
+          <div class="detail-info">
+            <span class="label">Wind Speed</span>
+            <span class="value">${wind.speed} m/s</span>
+          </div>
+        </div>
+        
+        <div class="detail-card">
+          <div class="detail-icon pressure">
+            <i class="bi bi-speedometer2"></i>
+          </div>
+          <div class="detail-info">
+            <span class="label">Pressure</span>
+            <span class="value">${main.pressure} hPa</span>
+          </div>
+        </div>
+        
+        <div class="detail-card">
+          <div class="detail-icon visibility">
+            <i class="bi bi-eye-fill"></i>
+          </div>
+          <div class="detail-info">
+            <span class="label">Visibility</span>
+            <span class="value">${(visibility / 1000).toFixed(1)} km</span>
+          </div>
+        </div>
+      </div>
     </div>
   `;
 }
