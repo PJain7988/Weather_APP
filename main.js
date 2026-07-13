@@ -1,10 +1,11 @@
+const searchForm = document.getElementById("searchform");
 const btnSearch = document.getElementById("btnsearch");
 const cityInput = document.getElementById("cityinput");
 const container = document.getElementById("container");
 
-btnSearch.addEventListener("click", () => fetchWeather());
-cityInput.addEventListener("keypress", (e) => {
-  if (e.key === "Enter") fetchWeather();
+searchForm.addEventListener("submit", (e) => {
+  e.preventDefault(); // Prevent the page from reloading
+  fetchWeather();
 });
 
 async function fetchWeather() {
